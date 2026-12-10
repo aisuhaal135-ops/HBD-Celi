@@ -1,0 +1,760 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEMORY.exe</title>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  color:white;
+  background:#071426;
+  overflow:hidden;
+}
+
+.desktop {
+  height:100vh;
+  padding:24px;
+  padding-bottom:65px;
+  background:
+    radial-gradient(ellipse at 50% 30%,#25456d 0%,#102440 45%,#071426 100%);
+  position:relative;
+}
+
+.desktop-title {
+  position:absolute;
+  right:28px;
+  top:22px;
+  color:#c6d6ed;
+  font-size:13px;
+  letter-spacing:3px;
+}
+
+.icons {
+  display:grid;
+  grid-template-columns:90px;
+  gap:22px;
+  width:100px;
+}
+
+.desktop-icon {
+  width:85px;
+  min-height:78px;
+  border:1px solid transparent;
+  background:transparent;
+  color:white;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  border-radius:5px;
+  font-size:12px;
+  text-shadow:1px 1px 3px black;
+}
+
+.desktop-icon:hover {
+  background:#ffffff20;
+  border-color:#ffffff40;
+}
+
+.desktop-icon span:first-child {
+  font-size:31px;
+}
+
+.taskbar {
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  height:52px;
+  background:#111c2c;
+  border-top:1px solid #52647c;
+  display:flex;
+  align-items:center;
+  padding:7px;
+  gap:12px;
+  z-index:20;
+}
+
+.start {
+  padding:9px 17px;
+  background:#294568;
+  color:white;
+  border:1px solid #758ba8;
+  cursor:pointer;
+  border-radius:3px;
+}
+
+.clock {
+  margin-left:auto;
+  padding-right:12px;
+  font-size:12px;
+  color:#cbd5e1;
+}
+
+.window {
+  position:absolute;
+  width:min(490px,calc(100vw - 30px));
+  height:min(400px,calc(100vh - 100px));
+  left:50%;
+  top:48%;
+  transform:translate(-50%,-50%);
+  background:#e5e9ef;
+  color:#172033;
+  border:2px solid #8796a8;
+  box-shadow:0 15px 50px #0009;
+  display:none;
+  z-index:10;
+}
+
+.titlebar {
+  height:34px;
+  padding:7px 10px;
+  color:white;
+  background:linear-gradient(90deg,#193b63,#38618e);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:13px;
+}
+
+.close {
+  background:#a83b3b;
+  color:white;
+  border:0;
+  width:24px;
+  height:22px;
+  cursor:pointer;
+}
+
+.window-body {
+  padding:15px;
+  height:calc(100% - 34px);
+  overflow:auto;
+}
+
+.path {
+  background:white;
+  border:1px solid #aab3c1;
+  padding:8px;
+  margin-bottom:12px;
+  font-size:12px;
+}
+
+.file-list {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+
+.file-item {
+  border:1px solid transparent;
+  background:transparent;
+  padding:12px 5px;
+  cursor:pointer;
+  color:#172033;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+}
+
+.file-item:hover {
+  background:#c7d8ee;
+  border-color:#7d9fc6;
+}
+
+.file-item span:first-child {
+  font-size:30px;
+}
+
+.back {
+  padding:7px 12px;
+  border:1px solid #aab3c1;
+  background:white;
+  cursor:pointer;
+  margin-bottom:12px;
+}
+
+.content {
+  white-space:pre-wrap;
+  line-height:1.8;
+  font-size:14px;
+}
+
+.modal {
+  position:absolute;
+  inset:0;
+  background:#000a;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:30;
+}
+
+
+.modal-box {
+  background:#e9edf4;
+  color:#172033;
+  width:min(420px,90vw);
+  padding:22px;
+  border:2px solid #8796a8;
+  box-shadow:0 10px 40px #0009;
+
+  /* New fixes */
+  max-height:90vh;
+  display:flex;
+  flex-direction:column;
+}
+
+.modal-box .content {
+  overflow-y:auto;
+  min-height:0;
+  flex:1;
+}
+
+.modal-box .content img {
+  width:100%;
+  max-height:60vh;
+  object-fit:contain;
+  display:block;
+}
+
+
+.modal-box button {
+  padding:8px 15px;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.modal-box input {
+  padding:10px;
+  width:100%;
+  margin-top:10px;
+  border:1px solid #9aa8ba;
+}
+
+.welcome {
+  position:absolute;
+  inset:0;
+  background:#071426;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  z-index:50;
+  text-align:center;
+}
+
+.welcome h1 {
+  font-size:clamp(28px,6vw,48px);
+  letter-spacing:5px;
+  color:#b8d8ff;
+}
+
+.welcome p {
+  color:#9baec6;
+}
+
+.welcome button {
+  margin-top:20px;
+  padding:13px 30px;
+  background:#315b88;
+  border:1px solid #7198c2;
+  color:white;
+  cursor:pointer;
+  font-size:15px;
+}
+
+@media(max-width:600px) {
+  .desktop {padding:15px;}
+  .icons {grid-template-columns:repeat(2,85px);width:auto;}
+  .terminal {right:10px;bottom:65px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="welcome" id="welcome">
+  <h1>MEMORY.exe</h1>
+  <p>A computer that remembers everything.</p>
+  <p>PERSONAL ARCHIVE SYSTEM v1.0</p>
+  <button onclick="startComputer()">START COMPUTER</button>
+</div>
+
+<div class="desktop">
+
+  <div class="desktop-title">PERSONAL COMPUTER // 2004</div>
+
+  <div class="icons">
+
+    <button class="desktop-icon" onclick="openFolder('My Memories')">
+      <span>📁</span>
+      My Memories
+    </button>
+
+    <button class="desktop-icon" onclick="openFolder('Documents')">
+      <span>📁</span>
+      Documents
+    </button>
+
+    <button class="desktop-icon" onclick="openFolder('Pictures')">
+      <span>🖼️</span>
+      Pictures
+    </button>
+
+    <button class="desktop-icon" onclick="openFolder('Music')">
+      <span>🎵</span>
+      Music
+    </button>
+
+
+    <button class="desktop-icon" onclick="unlockVault()">
+      <span>🔒</span>
+      Classified
+    </button>
+
+  </div>
+
+  <div class="taskbar">
+    <div class="clock" id="clock"></div>
+  </div>
+
+</div>
+
+<!-- FILE MANAGER -->
+<div class="window" id="fileWindow">
+  <div class="titlebar">
+    <span id="windowTitle">File Explorer</span>
+    <button class="close" onclick="closeWindow('fileWindow')">X</button>
+  </div>
+
+  <div class="window-body">
+    <div class="path" id="folderPath">C:\</div>
+    <button class="back" onclick="goBack()">← Back</button>
+    <div class="file-list" id="fileList"></div>
+  </div>
+</div>
+
+<!-- FILE CONTENT -->
+<div class="modal" id="contentModal">
+  <div class="modal-box">
+    <h3 id="modalTitle">File</h3>
+    <div class="content" id="modalContent"></div>
+    <button onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<!-- PASSWORD -->
+<div class="modal" id="passwordModal">
+  <div class="modal-box">
+    <h3>CLASSIFIED ACCESS</h3>
+    <p>This folder requires authorization.</p>
+    <input type="password" id="passwordInput"
+    placeholder="Enter password">
+    <button onclick="checkPassword()">Unlock</button>
+    <button onclick="closeModal()">Cancel</button>
+    <p id="passwordError"></p>
+  </div>
+</div>
+
+<script>
+
+// =================================
+// 1. PERSONAL CUSTOMIZATION
+// =================================
+
+const CONFIG = {
+  owner: "Celi",
+  password: "1112",
+  finalMessage: "مهما كتبت أو سويت، أنا جد جد مو قادرة أعبر عن مكانتك في قلبي. أحبك كثييييير و اتمنى أن يملأ الله حياتك بركة و توفيق و نجاحات متتالية ✿"
+};
+
+// =================================
+// 2. VIRTUAL FILE SYSTEM
+// =================================
+
+const files = {
+
+  "My Memories": {
+    type:"folder",
+    items: {
+      "Read Me.txt": {
+        type:"file",
+        content:
+`Hello, ${CONFIG.owner}.
+
+If you are reading this,
+you have discovered something special.
+
+This computer was created for you.
+
+Take your time exploring.
+There are things hidden here.`
+      },
+
+      "Happy Birthday sweetie!.txt": {
+        type:"file",
+        content:
+`كلُّ عامٍ و التوفِيقُ ملازِمٌ لكِ فِي كُلِّ خُطوةٍ يَا رب ♡`
+      },
+
+      "Secret Note.txt": {
+        type:"file",
+        content:
+`A little reminder:
+
+You make ordinary moments special.
+
+Never forget that.`
+      }
+    }
+  },
+
+  "Documents": {
+    type:"folder",
+    items: {
+      "Letter.txt": {
+        type:"file",
+        content:
+`Dear ${CONFIG.owner},
+
+I wanted to create something
+different for you.
+
+Not just a message,
+but a little world to explore.
+
+I hope you enjoy it.
+
+From,
+MR7`
+      },
+
+      "About You.txt": {
+        type:"file",
+        content:
+`PERSONAL PROFILE
+
+Name: ${CONFIG.owner}
+Age: 15.
+Country: Eygpt.
+Height: 165 cm.
+Pat: cat!
+
+cute, smart, strong
+
+Special ability:
+Making memories unforgettable.
+
+Status: Important person.
+
+File classification: Priceless.`
+      }
+    }
+  },
+
+  "Pictures": {
+    type:"folder",
+    items: {
+      "هيهيهي.txt": {
+        type:"image",
+        content:"images/هيهيهي.jpg"
+      },
+
+      "HBD Celi.txt": {
+        type:"image",
+        content:"images/HBD Celi.jpg"
+      },
+
+      "تذكرين؟.txt": {
+        type:"image",
+        content:"images/تذكرين؟.jpg"
+      },
+
+      "الماتشي البطل.txt": {
+        type:"image",
+        content:"images/الماتشي البطل.jpg"
+      },
+
+      "كيوتتت.txt": {
+        type:"image",
+        content:"images/كيوتتت.jpg"
+      },
+
+      "ملصق يشبهك.txt": {
+        type:"image",
+        content:"images/ملصق يشبهك.jpg"
+      },
+
+      "!!.txt": {
+        type:"image",
+        content:"images/!!.jpg"
+      },
+
+      "احصائياتك.txt": {
+        type:"image",
+        content:"images/احصائياتك.jpg"
+      },
+
+      "بروفايلك المز.txt": {
+        type:"image",
+        content:"images/بروفايلك المز.jpg"
+      },
+
+      "ستيكر تحبيه.txt": {
+        type:"image",
+        content:"images/ستيكر تحبيه.jpg"
+      }
+    }
+  },
+
+  "Music": {
+    type:"folder",
+    items: {
+      "01.txt": {
+        type:"audio",
+        content:"audio/01.mp3"
+      },
+      "02.txt": {
+        type:"audio",
+        content:"audio/02.mp3"
+      },
+      "03.txt": {
+        type:"audio",
+        content:"audio/03.mp3"
+      },
+    }
+  },
+
+  ".vault": {
+    type:"folder",
+    locked:true,
+    items: {
+      "The Final Message.txt": {
+        type:"file",
+        content: CONFIG.finalMessage
+      },
+
+      "Last Secret.txt": {
+        type:"file",
+        content:
+`You found the final file.
+
+But the most important thing
+was never hidden in this computer.
+
+It was the memories that gather us themselves.
+
+love u ♡`
+      }
+    }
+  }
+
+};
+
+let currentFolder = "";
+let unlocked = false;
+
+// =================================
+// 3. COMPUTER START
+// =================================
+
+function startComputer() {
+  document.getElementById("welcome").style.display = "none";
+}
+
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleString();
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+// =================================
+// 4. FILE MANAGER
+// =================================
+
+function getFolder(path) {
+  if(!path) return files;
+
+  let parts = path.split("/");
+  let current = files;
+
+  for(let part of parts) {
+    if(!part) continue;
+    if(!current[part] || current[part].type!=="folder")
+      return null;
+    current = current[part].items;
+  }
+
+  return current;
+}
+
+function openFolder(name) {
+
+  if(name === ".vault" && !unlocked) {
+    unlockVault();
+    return;
+  }
+
+  currentFolder = name;
+  renderFolder();
+
+  document.getElementById("fileWindow").style.display="block";
+}
+
+function renderFolder() {
+
+  const folder = getFolder(currentFolder);
+  if(!folder) return;
+
+  document.getElementById("windowTitle").textContent =
+    currentFolder || "Computer";
+
+  document.getElementById("folderPath").textContent =
+    "C:\\" + currentFolder.replaceAll("/","\\") + "\\";
+
+  const list = document.getElementById("fileList");
+  list.innerHTML="";
+
+  Object.entries(folder).forEach(([name,item])=>{
+
+    const button=document.createElement("button");
+    button.className="file-item";
+
+    const icon =
+  item.type==="folder" ? "📁" :
+  item.type==="image" ? "🖼️" :
+  item.type==="audio" ? "🎵" : "📄";
+
+    const iconElement=document.createElement("span");
+    iconElement.textContent=icon;
+
+    const label=document.createElement("span");
+    label.textContent=name;
+
+    button.append(iconElement,label);
+
+    button.onclick=()=>{
+
+      if(item.type==="folder") {
+        currentFolder =
+          currentFolder ? currentFolder+"/"+name : name;
+        renderFolder();
+      } else {
+        showFile(name,item.content,item.type);
+      }
+
+    };
+
+    list.appendChild(button);
+
+  });
+}
+
+function goBack() {
+  if(!currentFolder) return;
+
+  let parts=currentFolder.split("/");
+  parts.pop();
+  currentFolder=parts.join("/");
+
+  renderFolder();
+}
+
+function showFile(name,content,type="file") {
+  document.getElementById("modalTitle").textContent=name;
+
+  const area=document.getElementById("modalContent");
+  area.textContent="";
+
+  if(type==="image") {
+    const img=document.createElement("img");
+    img.src=content;
+    img.alt=name;
+    img.style.width="100%";
+    img.style.borderRadius="8px";
+    area.appendChild(img);
+  } else if(type==="audio") {
+    const audio=document.createElement("audio");
+    audio.src=content;
+    audio.controls=true;
+    audio.style.width="100%";
+    area.appendChild(audio);
+  } else {
+    area.textContent=content;
+  }
+
+  document.getElementById("contentModal").style.display="flex";
+}
+
+function closeModal() {
+  document.getElementById("contentModal").style.display="none";
+  document.getElementById("passwordModal").style.display="none";
+}
+
+function closeWindow(id) {
+  document.getElementById(id).style.display="none";
+}
+
+// =================================
+// 5. SECRET FOLDER
+// =================================
+
+function unlockVault() {
+  if(unlocked) {
+    openFolder(".vault");
+    return;
+  }
+
+  document.getElementById("passwordModal").style.display="flex";
+  document.getElementById("passwordInput").value="";
+  document.getElementById("passwordError").textContent="";
+}
+
+function checkPassword() {
+
+  const entered =
+    document.getElementById("passwordInput").value;
+
+  if(entered===CONFIG.password) {
+
+    unlocked=true;
+    closeModal();
+    openFolder(".vault");
+
+  } else {
+
+    document.getElementById("passwordError").textContent =
+      "Incorrect password. Try again.";
+
+  }
+}
+
+// =================================
+// 7. KEYBOARD SHORTCUT
+// =================================
+
+document.addEventListener("keydown",function(e){
+
+  if(e.key==="Escape") {
+    closeModal();
+  }
+
+});
+
+</script>
+
+</body>
+</html>
